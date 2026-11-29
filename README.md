@@ -1,6 +1,6 @@
 # ui-engineering-invariants
 
-A Claude Code and Antigravity skill that enforces measurable optical, interaction, layout-stability, and accessibility rules when building or reviewing web UI components. It never changes colors, typography, radii, spacing scales, or visual style.
+skill that enforces measurable optical, interaction, layout-stability, and accessibility rules when building or reviewing web UI components. It never changes colors, typography, radii, spacing scales, or visual style.
 
 ## When it triggers
 
