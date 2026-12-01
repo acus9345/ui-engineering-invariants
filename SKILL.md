@@ -1,12 +1,13 @@
 ---
 name: ui-engineering-invariants
 description: >-
-  Enforces measurable optical, interaction, layout-stability, and accessibility
-  invariants when building or reviewing web UI components (buttons, pills,
-  inline icons, closable tabs, sidebars, hover cards, popovers, scrollable tab
-  bars, active navigation indicators, timelines, multi-row forms, scrollable
-  overlays, sticky chrome, and numeric readouts) strictly without prescribing
-  or altering colors, typography, radii, spacing scales, or visual aesthetics.
+  ALWAYS read before building, styling, editing, or reviewing any web app,
+  frontend UI, CSS/Tailwind layout, or interactive component (buttons, pills,
+  inline icons, tabs, sidebars, navigation, hover cards, popovers, tooltips,
+  modals, timelines, forms, scrollable overlays, sticky headers, or numeric
+  readouts). Enforces measurable optical, interaction, layout-stability, and
+  accessibility invariants strictly without prescribing or altering colors,
+  typography, radii, spacing scales, or visual aesthetics.
 ---
 
 # UI Engineering Invariants
