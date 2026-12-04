@@ -201,6 +201,14 @@ Verify across every theme the project supports (light, dark, high-contrast):
 **When a component** uses spatial or sliding transitions (collapsible drawers, sliding active nav indicators, hover card entrances/exits):
 - Replace spatial movement with opacity cross-fades or instant state switches inside `@media (prefers-reduced-motion: reduce)`.
 
+### 19. Titles Stacked with Pill Controls — Optical Edge Alignment
+**When placing** an unboxed title, heading, or section label directly above or below pill-shaped buttons, chips, tags, or large-radius controls (`border-radius: var(--r)`):
+- Do not align the title flush at `inline-start: 0` against the pills' outer bounding-box tangent. Because a pill's semicircular shoulder recedes inward by `--edge` (`calc(var(--r) * (1 - pi / 4))`) and its label sits further inset at `padding-inline-start`, a flush title overhangs past the pills' visible left contour and appears misaligned behind the pills.
+- Restore a single vertical optical axis with one of two measurable alignments:
+  - **Inset the title** by the pill's optical arc offset (`padding-inline-start: var(--edge)` to align with the pill's curved silhouette, or `padding-inline-start: var(--pill-px)` to align with the pill's inner label axis), **or**
+  - **Outset the pill row** with a matching negative margin (`margin-inline-start: calc(-1 * var(--edge))` or `calc(-1 * var(--pill-px))`) when the title is anchored to the page's primary content gutter and the parent container does not clip `inline-start` overflow.
+- Do not apply this offset to titles stacked above square or small-radius blocks, or titles already enclosed in their own padded container.
+
 ---
 
 ## Pre-Ship Verification Checklist
@@ -210,7 +218,7 @@ Run each applicable pass/fail check before shipping:
 - [ ] **Tokens untouched:** Zero unrequested changes to colors, fonts, radii, shadows, spacing scale, icon sizes, or UI patterns (Rule 2's re-derived `padding-inline` is the one intended exception).
 - [ ] **Tokens bound:** Every custom property the rules reference is mapped to an existing project value or has a `var()` fallback; no declaration is invalid at computed-value time.
 - [ ] **Contrast & exemptions:** Every theme passes ≥ `4.5:1` normal text, ≥ `3:1` large text and active UI/focus cues (including unselected but operable tabs and nav items), without overriding intentionally muted disabled or decorative elements.
-- [ ] **Pill & button math:** Intrinsic and fixed/`min-height` pills compute `--pill`/`--edge` (no `999px` with symmetric padding); `.btn.pill` circular icons sit concentric; `--icon-size` preserves pixel-grid icons and outer pulls never collapse icon-label gaps; fallbacks gate on `@supports (padding: calc(1lh + 1cap * pi))`.
+- [ ] **Pill & button math:** Intrinsic and fixed/`min-height` pills compute `--pill`/`--edge` (no `999px` with symmetric padding); `.btn.pill` circular icons sit concentric; unboxed titles stacked with pills align optically via `--edge`/`--pill-px` inset (or negative-margin pill outset); `--icon-size` preserves pixel-grid icons and outer pulls never collapse icon-label gaps; fallbacks gate on `@supports (padding: calc(1lh + 1cap * pi))`.
 - [ ] **Wrapped-line icon:** Forcing text to 2+ lines keeps the icon anchored to line 1 (matching heading `lh` when adjacent to a heading).
 - [ ] **Destructive targets:** Close/delete controls stay visible without hover, meet ≥ `24px` (fine) / ≥ `44px` (coarse) hit targets with zero target overlap, closable tabs enforce a minimum width (default `8em`), and hover-revealed `⋮` triggers stay visible under `(hover: none)`.
 - [ ] **Sidebar toggle & axis:** Header/rail toggle buttons keep a constant `x` coordinate across clicks; brand mark, section headers, and nav icons share one `inline-start` axis.
