@@ -209,6 +209,22 @@ Verify across every theme the project supports (light, dark, high-contrast):
   - **Outset the pill row** with a matching negative margin (`margin-inline-start: calc(-1 * var(--edge))` or `calc(-1 * var(--pill-px))`) when the title is anchored to the page's primary content gutter and the parent container does not clip `inline-start` overflow.
 - Do not apply this offset to titles stacked above square or small-radius blocks, or titles already enclosed in their own padded container.
 
+### 20. Stacked Sibling Dropdowns & Controls — Uniform Column Width
+**When stacking** sibling dropdowns, `<select>` controls, or value pickers in the same key-value form or inspector section (where a shared width fits without truncating labels):
+- Do not size each control independently to its selected option's intrinsic width (`width: auto` aligned to `inline-end`), which creates ragged `inline-start` edges across stacked rows and causes a control to jump horizontally whenever a different option is selected.
+- Place sibling controls in a shared CSS Grid / `subgrid` column track with `width: 100%` on each control (or a shared `--control-w` sized to the widest sibling) so both `inline-start` and `inline-end` edges align vertically and stay fixed across option changes.
+
+### 21. Side-by-Side Full-Width Buttons — Equal Inline Breathing Room
+**When placing** sibling buttons with differing label lengths side by side in a container-filling row:
+- Do not force equal box widths (`flex: 1 1 0` or `grid-template-columns: repeat(n, 1fr)`) when label lengths diverge—doing so cramps the longer label's horizontal padding while giving shorter siblings oversized empty left/right margins.
+- Use `flex: 1 1 auto` with uniform base `padding-inline: var(--px)` so flexbox distributes only the remaining free space equally on top of each button's intrinsic content width, yielding identical left and right optical padding on every button while the row still fills 100% of the container.
+- *Exception:* Keep equal `1fr` widths only when symmetric hit-area geometry is explicitly required (e.g., icon-only toolbars or equal-length segmented controls).
+
+### 22. Text Containers & Headers — Symmetric Block Padding
+**When placing** a heading, empty-state/status message, banner, or standalone text block inside a container, header bar, or section band whose vertical position is **not** intentionally anchored to one edge (excluding intentionally top-pinned prose, bottom-pinned captions, or baseline-aligned cells):
+- Match the visible optical clearance above the text (top border or preceding element to cap-height) and below the text (baseline to bottom border, divider, or following element)—avoid mismatched `padding-block-start` vs `padding-block-end`, a fixed `min-height` that leaves empty space on only one side, or asymmetric top padding vs bottom gap between a header and its content.
+- Where font metrics (descender space below descender-free text) skew visible vertical centering, apply `text-box: trim-both cap alphabetic` inside `@supports (text-box: trim-both cap alphabetic)` (or offset `padding-block` by the ascender/descender delta) so the visible upper and lower margins around the glyph body are equal.
+
 ---
 
 ## Pre-Ship Verification Checklist
@@ -225,5 +241,6 @@ Run each applicable pass/fail check before shipping:
 - [ ] **Hover cards:** Diagonal pointer travel never flickers, lateral travel to siblings is unblocked, and `Escape` + keyboard focus work.
 - [ ] **Scrollable tabs:** Edge fades track overflow on all devices; desktop chevrons stay `disabled` at boundaries until `pointerleave`; Tab focus clears overlays; nested radii are concentric.
 - [ ] **Active indicator & weight stability:** Active item stays distinct beyond low-contrast tint/weight, indicator bars clear scrollbars and `safe-area-inset` / rounded bezels, and bolding on hover/active causes zero sibling shift.
-- [ ] **Timelines & forms:** Equal top/bottom rail-to-circle gaps (`row-gap` or cutout); horizontal forms use bounded-label `subgrid` and stack vertically when narrow.
+- [ ] **Timelines, forms & stacked controls:** Equal top/bottom rail-to-circle gaps (`row-gap` or cutout); horizontal forms use bounded-label `subgrid` and stack vertically when narrow; stacked sibling dropdowns share one column width (`inline-start` and `inline-end` aligned) and stay width-stable across option changes.
+- [ ] **Button rows & text block symmetry:** Full-width rows of mixed-length buttons use `flex: 1 1 auto` for equal left/right padding; non-edge-anchored headings, empty states, and section bands have equal visible upper and lower clearance around the glyph body.
 - [ ] **Focus, scroll, numbers & motion:** Focus rings never clip inside `overflow: hidden/clip` and remain visible in `forced-colors: active`; sticky chrome clears via `scroll-padding-block`/`scroll-margin-block`; scrollable overlays set `overscroll-behavior: contain`; dynamic/columnar numbers use `tabular-nums` (font has `tnum`); scrollbar toggles avoid horizontal/centering shift (`stable` / `stable both-edges`); spatial animations reduce under `prefers-reduced-motion: reduce`.

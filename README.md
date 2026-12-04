@@ -18,9 +18,9 @@ Building or reviewing any of these, when the project already uses them:
 
 ## What it checks
 
-- **Optical math:** pill radius and arc compensation (`r × (1 − π/4)`), half-leading padding (`(1lh − 1cap) / 2`), concentric icons in pills, optical alignment of titles stacked with pills, and first-line icon anchoring.
+- **Optical math:** pill radius and arc compensation (`r × (1 − π/4)`), half-leading padding (`(1lh − 1cap) / 2`), concentric icons in pills, optical alignment of titles stacked with pills, symmetric block clearance on headings/text bands, and first-line icon anchoring.
 - **Interaction:** visible destructive controls with 24px / 44px hit targets, fixed-position sidebar toggles, safe-polygon hover cards, and scroll-boundary chevron behavior.
-- **Layout stability:** `scrollbar-gutter`, `tabular-nums`, bold-width reservation, `subgrid` forms, and `scroll-padding` under sticky chrome.
+- **Layout stability:** `scrollbar-gutter`, `tabular-nums`, bold-width reservation, `subgrid` forms, uniform widths on stacked sibling dropdowns, equal-padding `flex: 1 1 auto` button rows, and `scroll-padding` under sticky chrome.
 - **Accessibility:** WCAG contrast in every theme, unclipped focus rings, `forced-colors` support, `overscroll-behavior: contain`, and `prefers-reduced-motion`.
 
 Each rule applies only when its trigger matches, and every value is computed from the project's existing tokens. The skill ends with a pass/fail pre-ship checklist.
@@ -55,7 +55,7 @@ git clone https://github.com/acus9345/ui-engineering-invariants ~/.gemini/config
 
 | File | Purpose |
 | :--- | :--- |
-| `SKILL.md` | Skill frontmatter, guardrails, 19 trigger-based rules, and the pre-ship checklist |
+| `SKILL.md` | Skill frontmatter, guardrails, 22 trigger-based rules, and the pre-ship checklist |
 
 ## License
 
