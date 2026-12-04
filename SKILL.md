@@ -84,7 +84,7 @@ Verify across every theme the project supports (light, dark, high-contrast):
     border-radius: var(--r);
   }
   ```
-- Add `var(--edge)` to inline padding on text-adjacent edges. Keep circular icons concentric with the outer arc (`r_inner = max(0px, var(--r) - inset)`).
+- Add `var(--edge)` to inline padding on text-adjacent edges. Keep circular icons concentric with the outer arc (`r_inner = max(0px, var(--r) - inset)`). On fixed-height bordered pills with circular avatars/icons, compute `inner_h = height - 2 * border_width`, keep `inner_h - avatar_size` an even pixel count (avoiding `0.5px` blur), and set `padding-inline-start === (inner_h - avatar_size) / 2` so top, bottom, and leading gaps are identical.
 - *Sub-pill generalization:* If scaling `--edge` down for rounded rectangles (`--r < var(--pill)`), multiply by the unitless ratio `r / pill` using unitless tokens (dividing two `<length>` values inside `calc()` requires CSS Values 4 typed arithmetic, which has narrower browser support than `lh`, `cap`, and `pi`).
 
 ### 2. Buttons & Inline Icons — Half-Leading Compensation
@@ -161,10 +161,11 @@ Verify across every theme the project supports (light, dark, high-contrast):
 - Maintain equal, measurable top and bottom optical gaps where vertical rail segments meet each circular marker (`top-gap === bottom-gap`, zero stroke-to-circle collisions).
 - Implement via an explicit flex/grid marker column where upper and lower rail segments are separated from the circle by `row-gap: var(--rail-gap)`, **or** via a continuous rail masked behind the circle with a uniform cutout (`mask-image` or ring offset).
 
-### 10. Multi-Row Forms — Scoped Subgrid
+### 10. Multi-Row Forms — Scoped Subgrid & Label–Control Baseline
 **When building** horizontally aligned label-control forms across sibling rows or nested fieldsets:
 - Use `grid-template-columns: subgrid` scoped to viewports where labels and controls sit side by side (do not force subgrid onto stacked narrow-viewport layouts). Each row or fieldset must itself be a grid item spanning the parent's tracks (`display: grid; grid-column: 1 / -1`), or `subgrid` has no tracks to inherit.
 - Bound the label track (e.g., `minmax(auto, 24ch)` or a project token) so an unusually long label wraps rather than pushing every input column away from shorter labels.
+- **Align text baselines, not outer boxes:** On horizontal single-line rows pairing a label with `<input>`, `<select>`, or a dropdown trigger, use `align-items: baseline` instead of `align-items: center` so the label text and the text inside the control sit on the exact same baseline despite `height`, `line-height`, or `border-width` differences. Keep `align-items: center` for textless switches/checkboxes, and `align-items: start` for multi-line `<textarea>` rows. On custom non-native `<button>`/`<div>` triggers, put `overflow: hidden; text-overflow: ellipsis` on the inner text `<span>` rather than the outer trigger box so the trigger exports its text baseline instead of its bottom border edge.
 
 ### 11. Sidebar Section-Header Alignment
 **When building** a navigation sidebar whose interactive items have padded hover or active background boxes:
@@ -223,7 +224,25 @@ Verify across every theme the project supports (light, dark, high-contrast):
 ### 22. Text Containers & Headers — Symmetric Block Padding
 **When placing** a heading, empty-state/status message, banner, or standalone text block inside a container, header bar, or section band whose vertical position is **not** intentionally anchored to one edge (excluding intentionally top-pinned prose, bottom-pinned captions, or baseline-aligned cells):
 - Match the visible optical clearance above the text (top border or preceding element to cap-height) and below the text (baseline to bottom border, divider, or following element)—avoid mismatched `padding-block-start` vs `padding-block-end`, a fixed `min-height` that leaves empty space on only one side, or asymmetric top padding vs bottom gap between a header and its content.
-- Where font metrics (descender space below descender-free text) skew visible vertical centering, apply `text-box: trim-both cap alphabetic` inside `@supports (text-box: trim-both cap alphabetic)` (or offset `padding-block` by the ascender/descender delta) so the visible upper and lower margins around the glyph body are equal.
+- **Descender caution with `text-box`:** Reserve `text-box: trim-both cap alphabetic` (inside `@supports (text-box: trim-both cap alphabetic)`) for uppercase or descender-free display headings. On mixed-case buttons, pills, and `<select>` controls containing descenders (`g`, `p`, `q`, `y`), `cap alphabetic` strips all descender clearance and lifts text visibly too high—preserve descender space (e.g., `cap text` or a small metric-aware offset verified against `gpqy`).
+
+### 23. Card Internal Axis & Non-Jumping Expand/Collapse
+**When building** cards, inspector panels, or collapsible sections containing headers, pills/summaries, and form fields:
+- Align the card's header title, summary text, pills/chips, section headings, and form labels on one shared `inline-start` axis (anchor exterior decorative handles or connector dots to the outer border rather than offsetting inner rows inconsistently).
+- Expanding or collapsing a section must reveal additional fields in place without reordering or teleporting already-visible sections or toggles. Keep disclosure chevrons stateful (`aria-expanded`, rotated or swapped glyph between collapsed and expanded, ≥ `24px × 24px` fine / ≥ `44px × 44px` coarse hit target).
+
+### 24. Shared Control-Family Consistency & DPI-Safe Chevrons
+**When fixing** height, optical padding, alignment, or chevron geometry on a reusable control type (`<select>`, buttons, inputs, pills):
+- Apply the fix at the shared control primitive or token layer (with explicit density tokens where compact variants exist) and audit every instance across cards, modals, popovers, sidebars, and settings—never patch one container selector in isolation while leaving sibling instances inconsistent.
+- Render custom `<select>` and disclosure chevrons as a single-path SVG (never split two-gradient CSS triangles, which develop a visible 1px center seam at fractional DPI zoom).
+
+### 25. Dynamic-Label Overflow Guards (`min-width: 0`)
+**When placing** dynamic text, long names, or `<select>` controls inside compact flex or grid rows:
+- Declare `min-width: 0` on the flex/grid item and pair it with `overflow: hidden; text-overflow: ellipsis` or an explicit multi-row wrap so long values never overflow the parent container or crush adjacent controls.
+
+### 26. Immediate Visible Feedback on Async Actions
+**When wiring** any user-triggered async, network, or background action (form submit, send, save, background job):
+- Emit observable UI state feedback within one frame (pending/loading indicator, disabled/busy state, or optimistic entry) so in-progress work is never indistinguishable from an ignored click.
 
 ---
 
@@ -234,13 +253,13 @@ Run each applicable pass/fail check before shipping:
 - [ ] **Tokens untouched:** Zero unrequested changes to colors, fonts, radii, shadows, spacing scale, icon sizes, or UI patterns (Rule 2's re-derived `padding-inline` is the one intended exception).
 - [ ] **Tokens bound:** Every custom property the rules reference is mapped to an existing project value or has a `var()` fallback; no declaration is invalid at computed-value time.
 - [ ] **Contrast & exemptions:** Every theme passes ≥ `4.5:1` normal text, ≥ `3:1` large text and active UI/focus cues (including unselected but operable tabs and nav items), without overriding intentionally muted disabled or decorative elements.
-- [ ] **Pill & button math:** Intrinsic and fixed/`min-height` pills compute `--pill`/`--edge` (no `999px` with symmetric padding); `.btn.pill` circular icons sit concentric; unboxed titles stacked with pills align optically via `--edge`/`--pill-px` inset (or negative-margin pill outset); `--icon-size` preserves pixel-grid icons and outer pulls never collapse icon-label gaps; fallbacks gate on `@supports (padding: calc(1lh + 1cap * pi))`.
+- [ ] **Pill & button math:** Intrinsic and fixed/`min-height` pills compute `--pill`/`--edge` (no `999px` with symmetric padding); bordered pills with circular avatars hold exact integer concentric insets (`padding-inline-start === (inner_h - avatar_size) / 2`); unboxed titles stacked with pills align optically via `--edge`/`--pill-px` inset (or negative-margin pill outset); `--icon-size` preserves pixel-grid icons and outer pulls never collapse icon-label gaps; fallbacks gate on `@supports (padding: calc(1lh + 1cap * pi))`.
 - [ ] **Wrapped-line icon:** Forcing text to 2+ lines keeps the icon anchored to line 1 (matching heading `lh` when adjacent to a heading).
 - [ ] **Destructive targets:** Close/delete controls stay visible without hover, meet ≥ `24px` (fine) / ≥ `44px` (coarse) hit targets with zero target overlap, closable tabs enforce a minimum width (default `8em`), and hover-revealed `⋮` triggers stay visible under `(hover: none)`.
 - [ ] **Sidebar toggle & axis:** Header/rail toggle buttons keep a constant `x` coordinate across clicks; brand mark, section headers, and nav icons share one `inline-start` axis.
 - [ ] **Hover cards:** Diagonal pointer travel never flickers, lateral travel to siblings is unblocked, and `Escape` + keyboard focus work.
 - [ ] **Scrollable tabs:** Edge fades track overflow on all devices; desktop chevrons stay `disabled` at boundaries until `pointerleave`; Tab focus clears overlays; nested radii are concentric.
 - [ ] **Active indicator & weight stability:** Active item stays distinct beyond low-contrast tint/weight, indicator bars clear scrollbars and `safe-area-inset` / rounded bezels, and bolding on hover/active causes zero sibling shift.
-- [ ] **Timelines, forms & stacked controls:** Equal top/bottom rail-to-circle gaps (`row-gap` or cutout); horizontal forms use bounded-label `subgrid` and stack vertically when narrow; stacked sibling dropdowns share one column width (`inline-start` and `inline-end` aligned) and stay width-stable across option changes.
-- [ ] **Button rows & text block symmetry:** Full-width rows of mixed-length buttons use `flex: 1 1 auto` for equal left/right padding; non-edge-anchored headings, empty states, and section bands have equal visible upper and lower clearance around the glyph body.
-- [ ] **Focus, scroll, numbers & motion:** Focus rings never clip inside `overflow: hidden/clip` and remain visible in `forced-colors: active`; sticky chrome clears via `scroll-padding-block`/`scroll-margin-block`; scrollable overlays set `overscroll-behavior: contain`; dynamic/columnar numbers use `tabular-nums` (font has `tnum`); scrollbar toggles avoid horizontal/centering shift (`stable` / `stable both-edges`); spatial animations reduce under `prefers-reduced-motion: reduce`.
+- [ ] **Timelines, forms & stacked controls:** Equal top/bottom rail-to-circle gaps (`row-gap` or cutout); horizontal forms use bounded-label `subgrid`, stack vertically when narrow, and align label + `<input>`/`<select>` rows via `align-items: baseline`; stacked sibling dropdowns share one column width and stay width-stable across option changes; dynamic-text flex/grid items set `min-width: 0`.
+- [ ] **Cards, control families & text symmetry:** Card content shares one `inline-start` axis and expand/collapse never teleports existing controls or leaves static chevrons; optical control fixes apply consistently across all instances of that control family with single-path SVG chevrons; full-width mixed-length button rows use `flex: 1 1 auto`; non-edge-anchored headings/text bands keep equal upper/lower clearance without over-lifting mixed-case descenders via `cap alphabetic`.
+- [ ] **Focus, scroll, numbers, feedback & motion:** Focus rings never clip inside `overflow: hidden/clip` and remain visible in `forced-colors: active`; sticky chrome clears via `scroll-padding-block`/`scroll-margin-block`; scrollable overlays set `overscroll-behavior: contain`; dynamic/columnar numbers use `tabular-nums` (font has `tnum`); scrollbar toggles avoid horizontal/centering shift (`stable` / `stable both-edges`); async actions show immediate pending feedback; spatial animations reduce under `prefers-reduced-motion: reduce`.
