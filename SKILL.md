@@ -48,6 +48,10 @@ tokens.
   matches the component under construction, and compute values from whatever
   tokens (`--py`, `--r`, `--icon-size`, `lh`, `cap`, surface colors) already
   exist.
+- **Never flatten editorial or creative layouts.** App-chrome rules (sidebars,
+  tabs, forms, dropdowns, inspector cards) are ignored completely unless those
+  components exist; never let these invariants restrain expressive typography,
+  bespoke hero/canvas artwork, or low-contrast decorative surface fills.
 - **Use measurable criteria only.** Rely on CSS math, pointer/keyboard state
   machines, layout geometry, and WCAG contrast ratios. Never justify changes
   with subjective descriptors ("clean", "soft", "modern", "sleek", "minimal").
@@ -63,8 +67,13 @@ Verify across every theme the project supports (light, dark, high-contrast):
 - **WCAG exemptions (do not override intentional styling):** Disabled
   (non-operable) controls, purely decorative borders or dividers not needed to
   identify an interactive boundary or state, and logotypes are exempt.
-  WCAG's "inactive" means disabled, not unselected: unselected tabs, nav items,
-  and toggles are still operable and must meet contrast.
+  Text-labeled buttons, nav links, and pill links whose text already meets
+  `4.5:1` do **not** require a `3:1` fill or outer border contrast against the
+  page background—`3:1` boundaries are required only when the boundary itself
+  is needed to identify an interactive control (empty `<input>` fields,
+  checkboxes, switches, or textless targets). WCAG's "inactive" means
+  disabled, not unselected: unselected tabs, nav items, and toggles are still
+  operable and their labels/icons must meet contrast.
 
 ---
 
@@ -90,7 +99,7 @@ Verify across every theme the project supports (light, dark, high-contrast):
 ### 2. Buttons & Inline Icons — Half-Leading Compensation
 **When building** a button or inline control with text and optional icons:
 - Do not use arbitrary symmetric padding that ignores `line-height` half-leading, and do not resize existing icon-grid tokens (`16px`, `20px`, etc.) to `1lh` unconditionally.
-- *Scope of change:* This rule intentionally replaces the control's existing horizontal padding with a value derived from its existing `--py` and line-height. Keep `--py` and the project's spacing scale unchanged; only `padding-inline` is re-derived.
+- *Scope of change:* This rule re-derives `padding-inline` from `--py` and line-height while keeping `--py` and the project's spacing scale unchanged. On fixed-height controls (`height: var(--h); padding-block: 0`), compute effective `--py` as `calc((var(--h) - 1lh) / 2)` (never `0px`), and treat `--px` (or `--px + --edge` on pills) as a minimum optical floor—do not shrink or rewrite horizontal padding that already meets or exceeds it.
 - Derive horizontal padding from `--py` plus vertical half-leading, bind `--icon-size` to the design system's existing icon size (defaulting to `1lh`), and pull only outer-edge icons inward via `:first-child` / `:last-child` so outer horizontal clearance matches vertical clearance without collapsing the icon-to-label gap:
   ```css
   .btn {
@@ -203,7 +212,7 @@ Verify across every theme the project supports (light, dark, high-contrast):
 - Replace spatial movement with opacity cross-fades or instant state switches inside `@media (prefers-reduced-motion: reduce)`.
 
 ### 19. Titles Stacked with Pill Controls — Optical Edge Alignment
-**When placing** an unboxed title, heading, or section label directly above or below pill-shaped buttons, chips, tags, or large-radius controls (`border-radius: var(--r)`):
+**When placing** an unboxed title, heading, or section label directly above or below pill-shaped buttons, chips, tags, or large-radius controls (`border-radius: var(--r)`) **within the same local component or section group** (not an independent page header nav bar sitting above a hero `<h1>` on the shared page gutter):
 - Do not align the title flush at `inline-start: 0` against the pills' outer bounding-box tangent. Because a pill's semicircular shoulder recedes inward by `--edge` (`calc(var(--r) * (1 - pi / 4))`) and its label sits further inset at `padding-inline-start`, a flush title overhangs past the pills' visible left contour and appears misaligned behind the pills.
 - Restore a single vertical optical axis with one of two measurable alignments:
   - **Inset the title** by the pill's optical arc offset (`padding-inline-start: var(--edge)` to align with the pill's curved silhouette, or `padding-inline-start: var(--pill-px)` to align with the pill's inner label axis), **or**
