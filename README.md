@@ -1,6 +1,6 @@
 # ui-engineering-invariants
 
-skill that enforces measurable optical, interaction, layout-stability, and accessibility rules when building or reviewing web UI components. It never changes colors, typography, radii, spacing scales, or visual style.
+skill that enforces measurable optical, interaction, layout-stability, and accessibility rules when building or reviewing web UI components. It never changes colors, typography, radii, spacing scales, or visual style. Basically it covers some mistakes that LLM makes when they are making UI but not changing any of the visual style.
 
 ## When it triggers
 
