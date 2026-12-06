@@ -79,10 +79,10 @@ Verify across every theme the project supports (light, dark, high-contrast):
 
 ## Trigger-Based Rules
 
-### 1. Pill Buttons — Optical End Padding
-**When building** a single-line full-radius pill control containing text or a circular icon:
-- Do not rely on `border-radius: 999px` with symmetric horizontal padding.
-- Compute the pill radius from vertical padding (`--py`), half line-height (`0.5lh`), border width (`--bw`), and any enforced `--min-h` (or fixed `--h`, where `--pill: calc(var(--h) / 2)`), then derive text-edge arc compensation (`--edge`):
+### 1. Pill Buttons — Concentric Icon End & Optical Text End
+**When building** a single-line full-radius pill (capsule) control containing text, a leading circular icon, or a trailing circular icon:
+- Do not rely on `border-radius: 999px` with symmetric horizontal padding—a pill with a circular icon on one side and text on the other requires **asymmetric** end padding so the circular icon shares the end-cap's center while the text side retains full optical clearance.
+- Compute the capsule radius (`--pill`), arc compensation (`--edge`), concentric circular-icon end padding (`--icon-end`), and compensated text end padding (`--text-end`):
   ```css
   .pill {
     --bw: 0px;       /* set to border-width when bordered */
@@ -90,10 +90,16 @@ Verify across every theme the project supports (light, dark, high-contrast):
     --pill: max(var(--py) + 0.5lh + var(--bw), var(--min-h) / 2);
     --r: var(--pill);
     --edge: calc(var(--r) * (1 - pi / 4));
+    --icon-end: calc(var(--pill) - var(--bw) - var(--icon-size) / 2); /* = (inner_h - d) / 2 */
+    --text-end: calc(var(--px) + var(--edge));
     border-radius: var(--r);
   }
   ```
-- Add `var(--edge)` to inline padding on text-adjacent edges. Keep circular icons concentric with the outer arc (`r_inner = max(0px, var(--r) - inset)`). On fixed-height bordered pills with circular avatars/icons, compute `inner_h = height - 2 * border_width`, keep `inner_h - avatar_size` an even pixel count (avoiding `0.5px` blur), and set `padding-inline-start === (inner_h - avatar_size) / 2` so top, bottom, and leading gaps are identical.
+- **Apply per side:**
+  - **Text-only pill:** use `var(--text-end)` on both inline ends.
+  - **Leading circular icon + text:** `padding-inline-start: var(--icon-end); padding-inline-end: var(--text-end);`
+  - **Text + trailing circular icon:** `padding-inline-start: var(--text-end); padding-inline-end: var(--icon-end);`
+- **Concentricity for any height/icon size:** Because `var(--icon-end)` equals `(inner_h - icon_size) / 2` (where `inner_h = height - 2 * var(--bw)`), the circular icon's center automatically coincides with the capsule end-cap center at every height (e.g., `H = 30px`, `d = 14px` → `8px` icon-end padding; `H = 24px`, `d = 14px` → `5px` icon-end vs `base + 3px` text-end), and top, bottom, and outer-end gaps are identical (`r_inner = max(0px, var(--r) - inset)`). On fixed-height bordered pills, keep `inner_h - icon_size` an even pixel count to avoid `0.5px` blur.
 - *Sub-pill generalization:* If scaling `--edge` down for rounded rectangles (`--r < var(--pill)`), multiply by the unitless ratio `r / pill` using unitless tokens (dividing two `<length>` values inside `calc()` requires CSS Values 4 typed arithmetic, which has narrower browser support than `lh`, `cap`, and `pi`).
 
 ### 2. Buttons & Inline Icons — Half-Leading Compensation
@@ -122,7 +128,7 @@ Verify across every theme the project supports (light, dark, high-contrast):
   ```
 - **Icon-only vs. icon+text:** On an icon-only button (a single `.icon` child and no text), matching both `:first-child` and `:last-child` is **intentional**—it equalizes both inline edges to match the vertical clearance. When pairing an icon with text, wrap the label in an element (e.g., `<span>`) or use explicit `.icon-start` / `.icon-end` classes, because bare text nodes are invisible to `:first-child`/`:last-child` and would cause a leading/trailing icon to match both selectors and collapse the inner gap.
 - **Script note:** `(1lh - 1cap) / 2` calibrates for Latin/alphabetic cap-height; for CJK-primary labels where glyphs fill nearly `1ic`, use `(1lh - 1ic) / 2` (or keep existing script-tuned padding tokens).
-- **Composing Rule 1 + Rule 2 (`.btn.pill`):** Set `padding-inline: calc(var(--px) + var(--edge))` so text edges get both half-leading and arc compensation. On an outer-edge **circular** icon (e.g., avatar or round badge), pull inward by `calc(var(--pill) - var(--bw) - var(--icon-size) / 2 - var(--px) - var(--edge))` so it sits concentric with the pill arc in both intrinsic and fixed-height pills (which simplifies to `var(--py) - var(--px) - var(--edge)` when intrinsic height wins and `--icon-size` is `1lh`). On an outer-edge **non-circular** icon, keep `--icon-pull` so it retains `--edge` arc clearance.
+- **Composing Rule 1 + Rule 2 (`.btn.pill`):** Set `padding-inline: var(--text-end)` (`calc(var(--px) + var(--edge))`) so text edges get both half-leading and arc compensation. On an outer-edge **circular** icon (leading or trailing—avatar, checkmark badge, circular arrow), pull inward by `calc(var(--icon-end) - var(--text-end))` (`calc(var(--pill) - var(--bw) - var(--icon-size) / 2 - var(--px) - var(--edge))`) so its outer padding equals `var(--icon-end)` and its center stays concentric with the pill arc in both intrinsic and fixed-height pills (which simplifies to `var(--py) - var(--px) - var(--edge)` when intrinsic height wins and `--icon-size` is `1lh`). On an outer-edge **non-circular** icon, keep `--icon-pull` so it retains `--edge` arc clearance.
 
 ### 3. Icons Next to Wrapping Text & Card Headings
 **When placing** an icon beside text that can wrap to multiple lines (alerts, list items, card headers, multi-line buttons, controls with descriptions):
@@ -262,7 +268,7 @@ Run each applicable pass/fail check before shipping:
 - [ ] **Tokens untouched:** Zero unrequested changes to colors, fonts, radii, shadows, spacing scale, icon sizes, or UI patterns (Rule 2's re-derived `padding-inline` is the one intended exception).
 - [ ] **Tokens bound:** Every custom property the rules reference is mapped to an existing project value or has a `var()` fallback; no declaration is invalid at computed-value time.
 - [ ] **Contrast & exemptions:** Every theme passes ≥ `4.5:1` normal text, ≥ `3:1` large text and active UI/focus cues (including unselected but operable tabs and nav items), without overriding intentionally muted disabled or decorative elements.
-- [ ] **Pill & button math:** Intrinsic and fixed/`min-height` pills compute `--pill`/`--edge` (no `999px` with symmetric padding); bordered pills with circular avatars hold exact integer concentric insets (`padding-inline-start === (inner_h - avatar_size) / 2`); unboxed titles stacked with pills align optically via `--edge`/`--pill-px` inset (or negative-margin pill outset); `--icon-size` preserves pixel-grid icons and outer pulls never collapse icon-label gaps; fallbacks gate on `@supports (padding: calc(1lh + 1cap * pi))`.
+- [ ] **Pill & button math:** Intrinsic and fixed/`min-height` pills use asymmetric end padding (`--icon-end = (inner_h - icon_size) / 2` on leading or trailing circular-icon ends, `--text-end = --px + --edge` on text ends, no `999px` with symmetric padding); unboxed titles stacked with pills in the same group align optically via `--edge`/`--pill-px` inset (or negative-margin pill outset); `--icon-size` preserves pixel-grid icons and outer pulls never collapse icon-label gaps; fallbacks gate on `@supports (padding: calc(1lh + 1cap * pi))`.
 - [ ] **Wrapped-line icon:** Forcing text to 2+ lines keeps the icon anchored to line 1 (matching heading `lh` when adjacent to a heading).
 - [ ] **Destructive targets:** Close/delete controls stay visible without hover, meet ≥ `24px` (fine) / ≥ `44px` (coarse) hit targets with zero target overlap, closable tabs enforce a minimum width (default `8em`), and hover-revealed `⋮` triggers stay visible under `(hover: none)`.
 - [ ] **Sidebar toggle & axis:** Header/rail toggle buttons keep a constant `x` coordinate across clicks; brand mark, section headers, and nav icons share one `inline-start` axis.
