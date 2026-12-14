@@ -18,7 +18,7 @@ Building or reviewing any of these, when the project already uses them:
 
 ## What it checks
 
-- **Optical math:** pill radius and arc compensation (`r × (1 − π/4)`), exact integer concentric avatar insets, half-leading padding (`(1lh − 1cap) / 2`), optical alignment of titles stacked with pills, symmetric block clearance on headings/text bands (without over-lifting descenders), single-path SVG chevrons, and first-line icon anchoring.
+- **Optical math:** pill radius and arc compensation (`r × (1 − π/4)`), exact integer concentric avatar insets, 4-zone concentric nested border radii (`d = p + bw`, floor at `R/2`, recovery to `r_default` by `2R`), half-leading padding (`(1lh − 1cap) / 2`), optical alignment of titles stacked with pills, symmetric block clearance on headings/text bands (without over-lifting descenders), single-path SVG chevrons, and first-line icon anchoring (including title+subtitle rows).
 - **Interaction:** visible destructive controls with 24px / 44px hit targets, fixed-position sidebar toggles, safe-polygon hover cards, scroll-boundary chevron behavior, stateful non-jumping expand/collapse, and immediate pending feedback on async actions.
 - **Layout stability:** `scrollbar-gutter`, `tabular-nums`, bold-width reservation, `subgrid` forms with `align-items: baseline` label-control alignment, uniform widths on stacked sibling dropdowns, equal-padding `flex: 1 1 auto` button rows, `min-width: 0` overflow guards, shared control-family consistency, single card left axes, and `scroll-padding` under sticky chrome.
 - **Accessibility:** WCAG contrast in every theme, unclipped focus rings, `forced-colors` support, `overscroll-behavior: contain`, and `prefers-reduced-motion`.
@@ -55,7 +55,7 @@ git clone https://github.com/acus9345/ui-engineering-invariants ~/.gemini/config
 
 | File | Purpose |
 | :--- | :--- |
-| `SKILL.md` | Skill frontmatter, guardrails, 26 trigger-based rules, and the pre-ship checklist |
+| `SKILL.md` | Skill frontmatter, guardrails, 27 trigger-based rules, and the pre-ship checklist |
 
 ## License
 

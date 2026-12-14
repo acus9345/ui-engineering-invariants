@@ -130,11 +130,11 @@ Verify across every theme the project supports (light, dark, high-contrast):
 - **Script note:** `(1lh - 1cap) / 2` calibrates for Latin/alphabetic cap-height; for CJK-primary labels where glyphs fill nearly `1ic`, use `(1lh - 1ic) / 2` (or keep existing script-tuned padding tokens).
 - **Composing Rule 1 + Rule 2 (`.btn.pill`):** Set `padding-inline: var(--text-end)` (`calc(var(--px) + var(--edge))`) so text edges get both half-leading and arc compensation. On an outer-edge **circular** icon (leading or trailing—avatar, checkmark badge, circular arrow), pull inward by `calc(var(--icon-end) - var(--text-end))` (`calc(var(--pill) - var(--bw) - var(--icon-size) / 2 - var(--px) - var(--edge))`) so its outer padding equals `var(--icon-end)` and its center stays concentric with the pill arc in both intrinsic and fixed-height pills (which simplifies to `var(--py) - var(--px) - var(--edge)` when intrinsic height wins and `--icon-size` is `1lh`). On an outer-edge **non-circular** icon, keep `--icon-pull` so it retains `--edge` arc clearance.
 
-### 3. Icons Next to Wrapping Text & Card Headings
-**When placing** an icon beside text that can wrap to multiple lines (alerts, list items, card headers, multi-line buttons, controls with descriptions):
-- Never use `align-items: center` on the flex row.
-- Use `align-items: start`, anchor the icon to the first line with `margin-top`, and balance container padding/gap with `--px: calc(var(--py) + (1lh - 1cap) / 2)`.
-- **Match the first line's `lh` context:** `1lh` resolves against the icon's own computed `line-height`, not a sibling heading's. When an icon sits beside a heading (e.g., `<h3>`) whose `font-size` or `line-height` differs from the flex container, inherit or share the heading's line-height token (`--first-line-lh`) on the icon before computing `margin-top: calc((var(--first-line-lh, 1lh) - var(--icon-size)) / 2)` (or `0` when `--icon-size` equals `--first-line-lh`).
+### 3. Icons Next to Wrapping Text, Card Headings & Title–Subtitle Rows
+**When placing** an icon beside text that wraps to multiple lines or stacks a title above a subtitle (alerts, two-line list rows, card headers, multi-line buttons, controls with descriptions):
+- Never use `align-items: center` on the flex row (centering against the full multi-line or title+subtitle block pulls the icon down below the first line).
+- Use `align-items: start`, anchor the icon's vertical center to the vertical center of the first line via `margin-top`, and balance container padding/gap with `--px: calc(var(--py) + (1lh - 1cap) / 2)`.
+- **Match the first line's `lh` context:** `1lh` resolves against the icon's own computed `line-height`, not a sibling heading's. When an icon sits beside a heading or row title (e.g., `<h3>`) whose `font-size` or `line-height` differs from the flex container, inherit or share the first line's line-height token (`--first-line-lh`) on the icon before computing `margin-top: calc((var(--first-line-lh, 1lh) - var(--icon-size)) / 2)` (or `0` when `--icon-size` equals `--first-line-lh`; if `--icon-size > --first-line-lh`, verify row top padding accommodates the negative offset without clipping).
 - `--first-line-lh` must be a `<length>`. If the project stores line-height as a unitless multiplier (e.g., `1.25`), convert it first (`--first-line-lh: calc(1.25 * 1.5rem)`, using the heading's multiplier and font size); a unitless value makes the `calc()` invalid.
 
 ### 4. Destructive Actions — Close & Delete Controls
@@ -164,7 +164,7 @@ Verify across every theme the project supports (light, dark, high-contrast):
   - Additionally layer `<` / `>` scroll chevrons **only** on sides with hidden tabs under `@media (hover: hover) and (pointer: fine)`.
 - **Boundary click-through lock:** When a click reaches the start or end scroll boundary while the pointer is still hovering the chevron, keep that chevron mounted and `disabled` until `pointerleave` before hiding it—never unmount it directly under an active pointer.
 - **Keyboard focus clearance:** Set `scroll-padding-inline` on the scroll container to at least the width of the fade or chevron overlay so keyboard-focused tabs scroll clear of overlays.
-- **Concentric nested radii:** When tabs sit inside a rounded track, satisfy `r_inner = max(0px, r_outer - inset)` using the container's existing radius and padding tokens.
+- **Concentric nested radii:** When tabs sit inside a rounded track, follow Rule 27 (`r_inner = R - (padding + outer_border)` in the tightly nested zone) using the container's existing radius, border-width, and padding tokens.
 
 ### 8. Active Navigation Indicators
 **When indicating** the active item in a navigation bar, sidebar, or tab list:
@@ -242,8 +242,8 @@ Verify across every theme the project supports (light, dark, high-contrast):
 - **Descender caution with `text-box`:** Reserve `text-box: trim-both cap alphabetic` (inside `@supports (text-box: trim-both cap alphabetic)`) for uppercase or descender-free display headings. On mixed-case buttons, pills, and `<select>` controls containing descenders (`g`, `p`, `q`, `y`), `cap alphabetic` strips all descender clearance and lifts text visibly too high—preserve descender space (e.g., `cap text` or a small metric-aware offset verified against `gpqy`).
 
 ### 23. Card Internal Axis & Non-Jumping Expand/Collapse
-**When building** cards, inspector panels, or collapsible sections containing headers, pills/summaries, and form fields:
-- Align the card's header title, summary text, pills/chips, section headings, and form labels on one shared `inline-start` axis (anchor exterior decorative handles or connector dots to the outer border rather than offsetting inner rows inconsistently).
+**When building** cards, inspector panels, or collapsible sections containing headers, pills/summaries, tinted sub-panels, and form fields:
+- Align sibling elements—the card's header icon/title, summary text, pills/chips, section headings, form labels, and footer CTAs—on one shared `inline-start` axis (anchor exterior decorative handles or connector dots to the outer border rather than offsetting inner rows inconsistently). When list rows sit inside a padded tinted sub-panel, align the sub-panel's inner row icons/content (not only its outer background box) to that same axis via negative-margin bleed or matched `padding-inline-start`.
 - Expanding or collapsing a section must reveal additional fields in place without reordering or teleporting already-visible sections or toggles. Keep disclosure chevrons stateful (`aria-expanded`, rotated or swapped glyph between collapsed and expanded, ≥ `24px × 24px` fine / ≥ `44px × 44px` coarse hit target).
 
 ### 24. Shared Control-Family Consistency & DPI-Safe Chevrons
@@ -259,6 +259,15 @@ Verify across every theme the project supports (light, dark, high-contrast):
 **When wiring** any user-triggered async, network, or background action (form submit, send, save, background job):
 - Emit observable UI state feedback within one frame (pending/loading indicator, disabled/busy state, or optimistic entry) so in-progress work is never indistinguishable from an ignored click.
 
+### 27. Nested Border Radii — Concentric Piecewise Curve
+**When nesting** a rounded element (inner card, sub-panel, button, media frame, tab) inside a rounded outer container (`border-radius: R`, `border-width: bw`, inner padding `p`), where the inner element's own design-token radius is `r_default`:
+- **Include the outer border in the total inset:** Compute `d = p + bw` (outer edge of outer container to outer edge of inner element—e.g., `R = 12`, `bw = 1`, `p = 4` → `d = 5`, `r_inner = 7`; `R = 28`, `bw = 0`, `p = 12` → `r_inner = 16`). Never omit `bw`.
+- **Do not naively clamp `R - d` down to `0px` at medium or large insets.** Let `r_min = min(r_default, R / 2)` (never inflating above `r_default`) and follow the 4-zone piecewise curve:
+  - **`0 ≤ d ≤ R / 2` (tightly nested):** Strict concentricity: `r_inner = min(r_default, R - d)`.
+  - **`R / 2 < d ≤ 1.25 * R` (mid-inset plateau):** Hold at `r_inner = r_min` so inner corners never collapse to sharp `0px` squares inside a rounded card.
+  - **`1.25 * R < d < 2 * R` (linear recovery):** Interpolate from `r_min` back toward `r_default`: `r_inner = r_min + (r_default - r_min) * (d - 1.25 * R) / (0.75 * R)`.
+  - **`d ≥ 2 * R` (visually decoupled):** Keep `r_default` untouched—beyond twice the outer radius, the arcs no longer read as nested.
+
 ---
 
 ## Pre-Ship Verification Checklist
@@ -269,12 +278,12 @@ Run each applicable pass/fail check before shipping:
 - [ ] **Tokens bound:** Every custom property the rules reference is mapped to an existing project value or has a `var()` fallback; no declaration is invalid at computed-value time.
 - [ ] **Contrast & exemptions:** Every theme passes ≥ `4.5:1` normal text, ≥ `3:1` large text and active UI/focus cues (including unselected but operable tabs and nav items), without overriding intentionally muted disabled or decorative elements.
 - [ ] **Pill & button math:** Intrinsic and fixed/`min-height` pills use asymmetric end padding (`--icon-end = (inner_h - icon_size) / 2` on leading or trailing circular-icon ends, `--text-end = --px + --edge` on text ends, no `999px` with symmetric padding); unboxed titles stacked with pills in the same group align optically via `--edge`/`--pill-px` inset (or negative-margin pill outset); `--icon-size` preserves pixel-grid icons and outer pulls never collapse icon-label gaps; fallbacks gate on `@supports (padding: calc(1lh + 1cap * pi))`.
-- [ ] **Wrapped-line icon:** Forcing text to 2+ lines keeps the icon anchored to line 1 (matching heading `lh` when adjacent to a heading).
+- [ ] **Wrapped-line & title–subtitle icons:** Icons beside wrapping text or title+subtitle rows align vertically to the center of line 1 (matching heading `lh`, no `align-items: center`).
 - [ ] **Destructive targets:** Close/delete controls stay visible without hover, meet ≥ `24px` (fine) / ≥ `44px` (coarse) hit targets with zero target overlap, closable tabs enforce a minimum width (default `8em`), and hover-revealed `⋮` triggers stay visible under `(hover: none)`.
 - [ ] **Sidebar toggle & axis:** Header/rail toggle buttons keep a constant `x` coordinate across clicks; brand mark, section headers, and nav icons share one `inline-start` axis.
 - [ ] **Hover cards:** Diagonal pointer travel never flickers, lateral travel to siblings is unblocked, and `Escape` + keyboard focus work.
 - [ ] **Scrollable tabs:** Edge fades track overflow on all devices; desktop chevrons stay `disabled` at boundaries until `pointerleave`; Tab focus clears overlays; nested radii are concentric.
 - [ ] **Active indicator & weight stability:** Active item stays distinct beyond low-contrast tint/weight, indicator bars clear scrollbars and `safe-area-inset` / rounded bezels, and bolding on hover/active causes zero sibling shift.
 - [ ] **Timelines, forms & stacked controls:** Equal top/bottom rail-to-circle gaps (`row-gap` or cutout); horizontal forms use bounded-label `subgrid`, stack vertically when narrow, and align label + `<input>`/`<select>` rows via `align-items: baseline`; stacked sibling dropdowns share one column width and stay width-stable across option changes; dynamic-text flex/grid items set `min-width: 0`.
-- [ ] **Cards, control families & text symmetry:** Card content shares one `inline-start` axis and expand/collapse never teleports existing controls or leaves static chevrons; optical control fixes apply consistently across all instances of that control family with single-path SVG chevrons; full-width mixed-length button rows use `flex: 1 1 auto`; non-edge-anchored headings/text bands keep equal upper/lower clearance without over-lifting mixed-case descenders via `cap alphabetic`.
+- [ ] **Cards, nested radii, control families & text symmetry:** Card content (including icons inside tinted sub-panels) shares one `inline-start` axis and expand/collapse never teleports existing controls or leaves static chevrons; nested radii include outer `border-width` (`d = p + bw`) and follow the 4-zone concentric curve (`R - d` for `d ≤ R/2`, floor `min(r_default, R/2)` up to `1.25R`, linear recovery to `r_default` by `2R`); optical control fixes apply consistently across all instances with single-path SVG chevrons; full-width mixed-length button rows use `flex: 1 1 auto`; non-edge-anchored headings/text bands keep equal upper/lower clearance without over-lifting mixed-case descenders via `cap alphabetic`.
 - [ ] **Focus, scroll, numbers, feedback & motion:** Focus rings never clip inside `overflow: hidden/clip` and remain visible in `forced-colors: active`; sticky chrome clears via `scroll-padding-block`/`scroll-margin-block`; scrollable overlays set `overscroll-behavior: contain`; dynamic/columnar numbers use `tabular-nums` (font has `tnum`); scrollbar toggles avoid horizontal/centering shift (`stable` / `stable both-edges`); async actions show immediate pending feedback; spatial animations reduce under `prefers-reduced-motion: reduce`.
